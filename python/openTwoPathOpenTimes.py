@@ -180,30 +180,30 @@ def openTwoPathOpenTimes(numNodes, transaction_list, verbose):
         assert(trans[TRECEIVER] >= 0 and trans[TRECEIVER] < numNodes)
         assert(lastTime is None or trans[TTIME] >= lastTime)
         if verbose:
-            print trans[TSENDER], '->', trans[TRECEIVER], ' at time ', trans[TTIME],
+            print(trans[TSENDER], '->', trans[TRECEIVER], ' at time ', trans[TTIME], end=' ')
         (ulist, vlist) = openTwoPaths(G, trans[TSENDER], trans[TRECEIVER])
         i = trans[TSENDER]
         j = trans[TRECEIVER]
         if len(ulist) > 0 or len(vlist) > 0:
             if verbose:
-                print 'opened', len(ulist)+len(vlist), 'two-paths'
+                print('opened', len(ulist)+len(vlist), 'two-paths')
             for u in ulist:  # u -> i -> j
                 path_1st_time = G.G[u][i]
                 path_2nd_time = trans[TTIME] # will be G.G[i][j] when inserted
                 if path_2nd_time > path_1st_time:
                     if verbose:
-                        print '  path from', u, 'is forward in time (', path_1st_time, ',', path_2nd_time, '), including'
-                    if not pathdict.has_key((u, i, j)):
+                        print('  path from', u, 'is forward in time (', path_1st_time, ',', path_2nd_time, '), including')
+                    if (u, i, j) not in pathdict:
                         pathdict[(u, i, j)] = path_2nd_time
                     else:
                         if verbose:
-                            print '  two-path ' ,u, i, j, 'already present from time', pathdict[(u, i, j)], ' not updating'
+                            print('  two-path ' ,u, i, j, 'already present from time', pathdict[(u, i, j)], ' not updating')
                 else:
                     if verbose:
-                        print '  path from', u, 'is backwards in time (', path_1st_time, ',', path_2nd_time, '), skipping'
+                        print('  path from', u, 'is backwards in time (', path_1st_time, ',', path_2nd_time, '), skipping')
             if len(vlist) > 0:
                 if verbose:
-                    print '  ',len(vlist), ' are backward in time, skipping'
+                    print('  ',len(vlist), ' are backward in time, skipping')
             for v in vlist:  #  i -> j -> v
                 path_1st_time = trans[TTIME] # will be G.G[i][j] when inserted
                 path_2nd_time = G.G[j][v]
@@ -212,7 +212,7 @@ def openTwoPathOpenTimes(numNodes, transaction_list, verbose):
                 assert(path_1st_time > path_2nd_time)
         else:
             if verbose:
-                print
+                print()
 
         # now check if the new arc i -> j would close any currently open
         # two-paths. If so, remove those from the dictionary of open
@@ -220,14 +220,14 @@ def openTwoPathOpenTimes(numNodes, transaction_list, verbose):
         for v in closedTwoPaths(G, i, j):
             # For each v, i -> v -> j is now a two-path closed by i -> j
             if verbose:
-                print '  removing ', i, v, j, ' as it is now a transitive triad'
+                print('  removing ', i, v, j, ' as it is now a transitive triad')
             # note (i, v, j) might exist in pathdict as it was an open two-path
             # but NOT NECESSARILY as it might have been ignored as backward in time
-            if pathdict.has_key((i, v, j)):
+            if (i, v, j) in pathdict:
                 pathdict.pop((i, v, j))
             else:
                 if verbose:
-                    print '  (did not exist in dict)'
+                    print('  (did not exist in dict)')
 
         # add this new arc i -> j to the graph
         # note there is a potential inconsistency here in that this
@@ -277,13 +277,13 @@ def main():
     numNodes = max([x[TSENDER] for x in transactions] +
                    [x[TRECEIVER] for x in transactions]) + 1
     if verbose:
-        print 'numNodes = ', numNodes
+        print('numNodes = ', numNodes)
     openpathdict = openTwoPathOpenTimes(numNodes, transactions, verbose)
     if verbose:
-        sys.stdout.write("\n".join([str(t) for t in openpathdict.iteritems()]))
+        sys.stdout.write("\n".join([str(t) for t in openpathdict.items()]))
         sys.stdout.write("\n")
-        print 'Start output:'
-    sys.stdout.write("\n".join([str(t) for t in openpathdict.itervalues()]))    
+        print('Start output:')
+    sys.stdout.write("\n".join([str(t) for t in openpathdict.values()]))    
     sys.stdout.write("\n")
     
     

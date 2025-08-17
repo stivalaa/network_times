@@ -50,8 +50,8 @@ class Digraph:
         self.Grev = None # version with all arcs reversed to get in-neighbours
 
         # empty graph n nodes        
-        self.G = dict(zip(range(n), [dict() for i in range(n)]))
-        self.Grev = dict(zip(range(n), [dict() for i in range(n)]))
+        self.G = dict(list(zip(list(range(n)), [dict() for i in range(n)])))
+        self.Grev = dict(list(zip(list(range(n)), [dict() for i in range(n)])))
 
     def numNodes(self):
         """
@@ -63,7 +63,7 @@ class Digraph:
         """
         Return number of arcs in digraph
         """
-        return sum([len(v.keys()) for v in self.G.itervalues()])
+        return sum([len(list(v.keys())) for v in self.G.values()])
     
     def density(self):
         """
@@ -95,13 +95,13 @@ class Digraph:
         """
         Return iterator over out-neighbours of i
         """
-        return self.G[i].iterkeys()
+        return iter(self.G[i].keys())
 
     def inIterator(self, i):
         """
         Return iterator over in-neighbours of i
         """
-        return self.Grev[i].iterkeys()
+        return iter(self.Grev[i].keys())
 
     def insertArc(self, i, j, w):
         """

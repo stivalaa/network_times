@@ -126,34 +126,34 @@ def lastTransitiveClosureTime(numNodes, transaction_list, verbose):
         assert(trans[TRECEIVER] >= 0 and trans[TRECEIVER] < numNodes)
         assert(lastTime is None or trans[TTIME] >= lastTime)
         if verbose:
-            print trans[TSENDER], '->', trans[TRECEIVER], ' at time ', trans[TTIME],
+            print(trans[TSENDER], '->', trans[TRECEIVER], ' at time ', trans[TTIME], end=' ')
         closed_2paths_v = closedTwoPaths(G, trans[TSENDER], trans[TRECEIVER])
         if len(closed_2paths_v) > 0:
             if verbose:
-                print  'closed', len(closed_2paths_v), 'two-paths via', closed_2paths_v
+                print('closed', len(closed_2paths_v), 'two-paths via', closed_2paths_v)
             path_2nd_time_list = []
             for v in closed_2paths_v:
                 path_1st_time = G.G[trans[TSENDER]][v]
                 path_2nd_time = G.G[v][trans[TRECEIVER]]
                 if path_2nd_time > path_1st_time:
                     if verbose:
-                        print '  path via', v, 'is forward in time (', path_1st_time, ',', path_2nd_time, '), considering'
+                        print('  path via', v, 'is forward in time (', path_1st_time, ',', path_2nd_time, '), considering')
                     path_2nd_time_list.append(path_2nd_time)
                 else:
                     if verbose:
-                        print '  path via', v, 'is backwards in time (', path_1st_time, ',', path_2nd_time, '), skipping'
+                        print('  path via', v, 'is backwards in time (', path_1st_time, ',', path_2nd_time, '), skipping')
             if len(path_2nd_time_list) > 0:
                 path_2nd_time_max = max(path_2nd_time_list)
                 delta_time = trans[TTIME] - path_2nd_time_max
                 if verbose:
-                    print '  ',len(path_2nd_time_list), 'paths considered as forward in time, max 2nd time is',path_2nd_time_max,' appending delta_time =', delta_time
+                    print('  ',len(path_2nd_time_list), 'paths considered as forward in time, max 2nd time is',path_2nd_time_max,' appending delta_time =', delta_time)
                 delta_time_list.append( (path_2nd_time_max, delta_time) )
             else:
                 if verbose:
-                    print '  (no paths forward in time)'
+                    print('  (no paths forward in time)')
         else:
             if verbose:
-                print
+                print()
         if not G.isArc(trans[TSENDER], trans[TRECEIVER]):
             # only insert arc if not already one there, to keep first
             # time on transactions, not subsequent times.
@@ -181,7 +181,7 @@ def run_example():
         (2,1,10)
     ]
     close_times = lastTransitiveClosureTime(numNodes, example_trans, verbose=True)
-    print 'times to closure:', close_times
+    print('times to closure:', close_times)
     
 
 
@@ -219,7 +219,7 @@ def main():
     numNodes = max([x[TSENDER] for x in transactions] +
                    [x[TRECEIVER] for x in transactions]) + 1
     if verbose:
-        print 'numNodes = ', numNodes
+        print('numNodes = ', numNodes)
     sys.stdout.write('open_timestamp transitive_close_delta_time\n')
     time_tuples = lastTransitiveClosureTime(numNodes, transactions, verbose)
     sys.stdout.write("\n".join([str(t[0]) + ' ' + str(t[1])
