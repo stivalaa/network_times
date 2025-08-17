@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 # File:    openTwoPathOpenTimes.py
 # Author:  Alex Stivala
